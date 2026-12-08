@@ -14,15 +14,15 @@
     "astro": "astro"
   },
   "dependencies": {
-    "@astrojs/starlight": "^0.42.7",
+    "@astrojs/starlight": "^0.43.2",
     "@fontsource-variable/archivo": "^5.3.0",
     "@fontsource/fragment-mono": "^5.3.0",
     "@fontsource/tinos": "^5.3.0",
-    "astro": "^7.4.2",
+    "astro": "^7.4.13",
     "diff": "^9.0.0",
-    "marked": "^18.1.2",
-    "sharp": "^0.35.5",
-    "starlight-links-validator": "^0.27.0"
+    "marked": "^18.4.0",
+    "sharp": "^0.35.6",
+    "starlight-links-validator": "^0.27.1"
   },
   "overrides": {
     "postcss-selector-parser": "7.1.6"
