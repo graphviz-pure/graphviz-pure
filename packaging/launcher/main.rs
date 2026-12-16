@@ -54,12 +54,13 @@ fn run() -> io::Result<()> {
         .ok_or_else(|| io::Error::other("launcher has no parent"))?;
     let variant = if has_v3() { "v3" } else { "compat" };
     let exe = env::consts::EXE_SUFFIX;
-    // The container and Scoop install VARIANT/graphviz-pure beside the launcher. Wheels must keep
-    // their scripts directory flat (uv rejects subdirectories there), so they install
-    // graphviz-pure-VARIANT beside it instead.
+    // Wheels keep their scripts directory flat (uv rejects subdirectories there), so they install
+    // graphviz-pure-VARIANT beside the launcher; the container and Scoop install
+    // VARIANT/graphviz-pure. Flat first: a pip overlay of a 1.1.0 or 1.2.0 wheel can leave that
+    // release's VARIANT/ directory behind.
     let binary = [
-        parent.join(variant).join(format!("graphviz-pure{exe}")),
         parent.join(format!("graphviz-pure-{variant}{exe}")),
+        parent.join(variant).join(format!("graphviz-pure{exe}")),
     ]
     .into_iter()
     .find(|p| p.is_file())

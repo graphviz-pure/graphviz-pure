@@ -1,8 +1,8 @@
 """Build wheels from stand-in release archives: the scripts directory must stay flat (#859), since
-uv refuses a wheel with a subdirectory there. With uv on PATH, uv must also install each wheel."""
+uv refuses a wheel with a subdirectory there. The release's attest job installs the real wheels
+with the pinned uv."""
 import io
 from pathlib import Path
-import shutil
 import subprocess
 import sys
 import tarfile
@@ -14,12 +14,6 @@ import zipfile
 SCRIPT = Path(__file__).resolve().parents[1] / "release-wheel.py"
 VERSION = "9.8.7"
 LICENCES = ["LICENSE", "NOTICE", "THIRD-PARTY-LICENSES.md", "LICENSES/EPL-2.0.txt", "LICENSES/OFL-1.1.txt", "LICENSES/MIT.txt"]
-# uv's --python-platform for each wheel's target.
-UV_PLATFORMS = {
-    "x86_64-unknown-linux-musl": "x86_64-manylinux_2_28",
-    "aarch64-unknown-linux-musl": "aarch64-manylinux_2_28",
-    "x86_64-pc-windows-msvc": "x86_64-pc-windows-msvc",
-}
 
 
 def write_archive(path, root, files):
@@ -62,11 +56,8 @@ class ReleaseWheelTest(unittest.TestCase):
         }
         for target, scripts in expected.items():
             with self.subTest(target=target), tempfile.TemporaryDirectory() as directory:
-                wheel, actual = self.build(Path(directory), target)
+                _, actual = self.build(Path(directory), target)
                 self.assertEqual(actual, scripts)
-                if shutil.which("uv"):
-                    subprocess.run(["uv", "pip", "install", "--quiet", "--no-cache", "--no-deps", "--target", str(Path(directory) / "site"),
-                                    "--python-platform", UV_PLATFORMS[target], "--python", sys.executable, str(wheel)], check=True)
 
 
 if __name__ == "__main__":

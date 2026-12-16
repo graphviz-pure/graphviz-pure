@@ -42,5 +42,6 @@ are described at <https://graphviz-pure.github.io/>.
 On x86-64 the wheel installs `graphviz-pure-v3[.exe]` and
 `graphviz-pure-compat[.exe]` beside its launcher. It bundles both an AVX2/FMA (x86-64-v3) binary and a baseline
 compatibility binary. A safe Rust launcher checks CPU and OS support at runtime
-and selects the appropriate one. No Python CPU-detection dependencies are needed.
+and selects the appropriate one. The two are internal: run `graphviz-pure`, since
+`graphviz-pure-v3` stops on a CPU without AVX2. No Python CPU-detection dependencies are needed.
 ARM64 wheels use their baseline binary directly.

@@ -158,7 +158,9 @@ if target.startswith("x86_64"):
 # uv refuses a wheel with a subdirectory in its scripts directory (#859), and the wheel format
 # does not define one, so every script must be a plain file there.
 scripts = f"{dist}.data/scripts/"
-assert all("/" not in p[len(scripts):] for p, _, _ in entries if p.startswith(scripts)), entries
+nested = [p for p, _, _ in entries if p.startswith(scripts) and "/" in p[len(scripts):]]
+if nested:
+    sys.exit(f"scripts must not be in a subdirectory: {nested}")
 entries += [(f"{dist}.dist-info/licenses/{f}", files[f], 0o644) for f in licences]
 entries += [(f"{dist}.dist-info/METADATA", metadata, 0o644), (f"{dist}.dist-info/WHEEL", wheel, 0o644)]
 
