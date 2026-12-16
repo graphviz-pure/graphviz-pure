@@ -45,8 +45,7 @@ class ReleaseWheelTest(unittest.TestCase):
         out = subprocess.run([sys.executable, str(SCRIPT), str(work / f"{name}{suffix}"), str(work / "out"), *args],
                              capture_output=True, text=True, check=True).stdout.strip()
         with zipfile.ZipFile(out) as z:
-            scripts = {n.split(".data/scripts/", 1)[1]: z.read(n) for n in z.namelist() if ".data/scripts/" in n}
-        return Path(out), scripts
+            return {n.split(".data/scripts/", 1)[1]: z.read(n) for n in z.namelist() if ".data/scripts/" in n}
 
     def test_scripts_directory_is_flat(self):
         expected = {
@@ -56,8 +55,7 @@ class ReleaseWheelTest(unittest.TestCase):
         }
         for target, scripts in expected.items():
             with self.subTest(target=target), tempfile.TemporaryDirectory() as directory:
-                _, actual = self.build(Path(directory), target)
-                self.assertEqual(actual, scripts)
+                self.assertEqual(self.build(Path(directory), target), scripts)
 
 
 if __name__ == "__main__":
