@@ -36,4 +36,12 @@ with tempfile.TemporaryDirectory(prefix="graphviz launcher ") as tmp:
         child.unlink()
     result = subprocess.run([str(launcher)], capture_output=True)
     assert result.returncode == 1 and b"install the launcher together" in result.stderr, result
-print("launcher: arguments, streams, exit status, signal and missing binary pass")
+    # The wheels' flat layout (#859): graphviz-pure-v3 and graphviz-pure-compat beside the launcher.
+    for variant in ("v3", "compat"):
+        (root / variant).rmdir()
+        flat = root / f"graphviz-pure-{variant}"
+        flat.write_text(f'#!/bin/sh\nprintf "%s\\n" "$@"\nexit 41\n')
+        flat.chmod(0o755)
+    result = subprocess.run([str(launcher), "flat argument"], capture_output=True)
+    assert (result.returncode, result.stdout) == (41, b"flat argument\n"), result
+print("launcher: arguments, streams, exit status, signal, missing binary and flat layout pass")

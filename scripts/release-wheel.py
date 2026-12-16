@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Repackages one release archive as a Python wheel: graphviz_pure-VERSION-py3-none-PLATFORM.whl
-in OUT, whose scripts directory holds the archive binaries byte for byte, so `pip install
+in OUT, whose scripts directory holds the archive binaries byte for byte (flat: on x86-64 the launcher,
+graphviz-pure-v3 and graphviz-pure-compat, since uv rejects subdirectories there), so `pip install
 graphviz-pure` (or `uvx graphviz-pure`) puts the attested `graphviz-pure` command on the
 environment's PATH, the way ruff and uv ship. Nothing is compiled and nothing is imported: the
 wheel works with any Python 3.
@@ -148,11 +149,16 @@ if target.startswith("x86_64"):
         with tarfile.open(compat_archive) as t:
             compat_binary = t.extractfile(f"{expected}/{exe}").read()
     extension = ".exe" if "windows" in target else ""
+    # Flat, beside the launcher, which looks for graphviz-pure-v3 and graphviz-pure-compat there.
     entries = [
         (f"{dist}.data/scripts/{exe}", files["graphviz-pure-launcher" + extension], 0o755),
-        (f"{dist}.data/scripts/v3/{exe}", files[exe], 0o755),
-        (f"{dist}.data/scripts/compat/{exe}", compat_binary, 0o755),
+        (f"{dist}.data/scripts/graphviz-pure-v3{extension}", files[exe], 0o755),
+        (f"{dist}.data/scripts/graphviz-pure-compat{extension}", compat_binary, 0o755),
     ]
+# uv refuses a wheel with a subdirectory in its scripts directory (#859), and the wheel format
+# does not define one, so every script must be a plain file there.
+scripts = f"{dist}.data/scripts/"
+assert all("/" not in p[len(scripts):] for p, _, _ in entries if p.startswith(scripts)), entries
 entries += [(f"{dist}.dist-info/licenses/{f}", files[f], 0o644) for f in licences]
 entries += [(f"{dist}.dist-info/METADATA", metadata, 0o644), (f"{dist}.dist-info/WHEEL", wheel, 0o644)]
 

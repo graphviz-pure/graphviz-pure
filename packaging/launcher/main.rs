@@ -53,15 +53,22 @@ fn run() -> io::Result<()> {
         .parent()
         .ok_or_else(|| io::Error::other("launcher has no parent"))?;
     let variant = if has_v3() { "v3" } else { "compat" };
-    let binary = parent
-        .join(variant)
-        .join(format!("graphviz-pure{}", env::consts::EXE_SUFFIX));
-    if !binary.is_file() {
-        return Err(io::Error::new(
+    let exe = env::consts::EXE_SUFFIX;
+    // The container and Scoop install VARIANT/graphviz-pure beside the launcher. Wheels must keep
+    // their scripts directory flat (uv rejects subdirectories there), so they install
+    // graphviz-pure-VARIANT beside it instead.
+    let binary = [
+        parent.join(variant).join(format!("graphviz-pure{exe}")),
+        parent.join(format!("graphviz-pure-{variant}{exe}")),
+    ]
+    .into_iter()
+    .find(|p| p.is_file())
+    .ok_or_else(|| {
+        io::Error::new(
             io::ErrorKind::NotFound,
-            "install the launcher together with v3/graphviz-pure and compat/graphviz-pure (with .exe on Windows)",
-        ));
-    }
+            "install the launcher together with v3/graphviz-pure and compat/graphviz-pure, or graphviz-pure-v3 and graphviz-pure-compat (with .exe on Windows)",
+        )
+    })?;
     let mut command = Command::new(binary);
     command.args(env::args_os().skip(1));
     // Internal launcher/CLI handoff: Command cannot set argv[0] on Windows.

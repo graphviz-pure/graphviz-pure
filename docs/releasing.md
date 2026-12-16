@@ -31,8 +31,9 @@ No tier above v3 ships: `x86-64-v4`, `znver3`, `znver4` and `znver5` builds are 
 
 The default x86-64 archives also carry a baseline `graphviz-pure-launcher` executable.
 The six wheels retain their platform tags; x86-64 wheels carry the launcher
-as `graphviz-pure` plus both archive binaries as `v3/graphviz-pure[.exe]` and
-`compat/graphviz-pure[.exe]`. The launcher checks CPU and OS support using Rust's
+as `graphviz-pure` plus both archive binaries as `graphviz-pure-v3[.exe]` and
+`graphviz-pure-compat[.exe]`, side by side: uv rejects a wheel with a subdirectory in its
+scripts directory (#859), and the attest job installs every wheel with uv to keep it so. The launcher checks CPU and OS support using Rust's
 safe detection macros. Unix `CommandExt::exec` preserves signals, streams and
 exit status; Windows inherits streams and returns the child exit code.
 The amd64 container uses the same launcher and both binaries.

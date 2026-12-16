@@ -66,9 +66,10 @@ not be confirmed from the channel's documentation.
 
 The ordinary x86-64 Linux musl, macOS Intel and Windows archives require
 **x86-64-v3 (AVX2/FMA and BMI1/2)**. Their `-compat` counterparts use the x86-64-v1
-baseline. ARM64 and WASM are unchanged. Homebrew, Scoop, PyPI wheels and containers
-install the baseline launcher plus `v3/graphviz-pure[.exe]` and
-`compat/graphviz-pure[.exe]`, and select the CPU variant automatically.
+baseline. ARM64 and WASM are unchanged. Homebrew, Scoop and containers install the
+baseline launcher plus `v3/graphviz-pure[.exe]` and `compat/graphviz-pure[.exe]`; PyPI
+wheels install it plus `graphviz-pure-v3[.exe]` and `graphviz-pure-compat[.exe]`, since a
+wheel's scripts directory must stay flat. All select the CPU variant automatically.
 Cargo-binstall and AUR's binary recipe select compat. Direct archive installers
 must select compat on older CPUs; archive names and inner directory names retain
 `-compat` before the extension.
