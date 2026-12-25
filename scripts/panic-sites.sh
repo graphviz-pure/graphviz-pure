@@ -29,39 +29,16 @@ case "${1:-}" in
   *) echo "usage: scripts/panic-sites.sh [--update]" >&2; exit 2 ;;
 esac
 
-json=$(mktemp)
+errors=$(mktemp)
 current=$(mktemp)
-trap 'rm -f "$json" "$current"' EXIT
+trap 'rm -f "$errors" "$current"' EXIT
 
 pkgs=()
 for c in "${crates[@]}"; do pkgs+=(-p "$c"); done
 cargo clippy --quiet "${pkgs[@]}" --lib --message-format=json -- \
   --force-warn clippy::unwrap_used --force-warn clippy::expect_used \
-  --force-warn clippy::indexing_slicing --force-warn clippy::arithmetic_side_effects >"$json"
-
-# One row per file: module, unwrap, expect, index, arith. A site is its whole span, so the two
-# indexes of v[i][j] count twice, and a site clippy reports twice (a macro used once) counts once.
-# The module is the file's path under crates/, without the package prefix and src/.
-{
-  printf 'module\tunwrap\texpect\tindex\tarith\n'
-  jq -r '
-    select(.reason == "compiler-message")
-    | .message as $m
-    | ({"clippy::unwrap_used": "unwrap", "clippy::expect_used": "expect",
-        "clippy::indexing_slicing": "index", "clippy::arithmetic_side_effects": "arith"}
-       [$m.code.code // ""]) as $kind
-    | select($kind != null)
-    | $m.spans[] | select(.is_primary)
-    | select(.file_name | test("^crates/graphviz-pure-(layout|geom)/src/"))
-    | [$kind, .file_name, .line_start, .column_start, .line_end, .column_end] | @tsv' "$json" |
-    sort -u |
-    awk -F'\t' '
-      { f = $2; sub(/^crates\/graphviz-pure-/, "", f); sub(/\/src\//, "/", f)
-        n[f, $1]++; files[f] = 1 }
-      END { for (f in files)
-              printf "%s\t%d\t%d\t%d\t%d\n", f, n[f, "unwrap"], n[f, "expect"], n[f, "index"], n[f, "arith"] }' |
-    LC_ALL=C sort
-} >"$current"
+  --force-warn clippy::indexing_slicing --force-warn clippy::arithmetic_side_effects |
+  python3 -I scripts/panic-sites.py "$errors" >"$current"
 
 # The table, most sites first.
 {
@@ -74,9 +51,7 @@ cargo clippy --quiet "${pkgs[@]}" --lib --message-format=json -- \
 
 # A kind counting nothing means the count broke, not that every site of that kind is gone: a
 # renamed crate, a lint clippy no longer knows, or a new JSON format.
-broken=$(jq -r 'select(.reason == "compiler-message")
-  | select(.message.code.code // "" | test("^(E0602|unknown_lints|renamed_and_removed_lints)$"))
-  | .message.rendered' "$json")
+broken=$(<"$errors")
 empty=$(tail -n +2 "$current" | awk -F'\t' '
   { for (k = 2; k <= 5; k++) n[k] += $k }
   END { split("unwrap expect index arith", kind, " ")
