@@ -197,6 +197,20 @@ EXTRAS = {
 }
 
 
+def write_inputs(out, inputs):
+    """Regenerate just the synthetic files read by these cases, once per name."""
+    names = {path[len("synth/"):] for path in inputs if path.startswith("synth/")}
+    if not names:
+        return
+    generators = {f"{name}.gv": make for name, make in GRAPHS.items()}
+    unknown = names - generators.keys()
+    if unknown:
+        raise ValueError(f"unknown synthetic inputs: {sorted(unknown)}")
+    out.mkdir(parents=True, exist_ok=True)
+    for name in sorted(names):
+        (out / name).write_text(generators[name]())
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--out", default="target/bench/synth")
