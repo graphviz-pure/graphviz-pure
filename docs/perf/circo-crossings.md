@@ -188,7 +188,7 @@ number of allocated half keys. Thus a broken
 index cannot hang at zero or silently truncate a prefix. Check-mode mismatch
 messages print scalar counts, not arena-sized vectors.
 
-CI enables `circo-check` in the existing mincross check-mode job, with a
+CI enables `circo-check` in the layout check modes job, with a
 20-minute timeout. A 3,000-seed simple-graph sweep in the CLI tests exercises
 5..15 nodes, shuffled edge insertion and varying density, alongside the ordinary
 corpus. A dedicated CLI regression pins the reviewed duplicate-list graph's

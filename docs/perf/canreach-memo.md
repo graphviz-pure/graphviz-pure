@@ -31,7 +31,7 @@ The queries are asked in C's order; only the cost of answering changes.
 ## Check
 
 Under `cfg(test)` and the `position-check` feature every answer is compared with the search from
-scratch (`reach::canreach_fresh`), which is C's search. CI runs the feature in the mincross-check job.
+scratch (`reach::canreach_fresh`), which is C's search. CI runs the feature in the layout check modes job.
 `reach.rs` also tests random interleavings of edge additions and queries against it.
 
 ## Not covered

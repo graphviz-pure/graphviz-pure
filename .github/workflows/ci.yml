@@ -20,7 +20,7 @@ concurrency:
 env:
   CARGO_TERM_COLOR: always
 
-# The heavy Linux jobs (verify, the three check modes, cpu-fidelity, wasm-e2e and
+# The heavy Linux jobs (verify, layout-checks, cpu-fidelity, wasm-e2e and
 # parallel-neato) run on the project's self-hosted runners for this repository's own events when
 # the repository variable GVP_SELF_HOSTED is 'true', and on GitHub-hosted ubuntu-24.04 otherwise
 # and for every fork's pull request (docs/ci/self-hosted-runners.md). Every other job runs on
@@ -85,28 +85,12 @@ jobs:
       - name: Check WASI Target
         run: cargo check --target wasm32-wasip1 -p graphviz-pure-cli
 
-  # Network simplex's cut-set pivots (crates/graphviz-pure-layout/src/common/ns/cut.rs) run
-  # beside the functions that mirror ns.c at every pivot of the test suite, and assert that both
-  # agree: the same entering edge, cut sets, slacks, cut values, parent pointers and ranks
-  # (docs/perf/ns-cut-sets.md). The selector is bypassed, so every graph takes the cut sets.
-  ns-check:
-    name: Network simplex check mode
-    needs: lookup
-    if: needs.lookup.outputs.hit != 'true'
-    runs-on: *heavy-linux-runner
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - name: Install the stable Rust toolchain (rustup is on every runner)
-        shell: bash
-        run: rustup toolchain install stable --profile minimal && rustup default stable
-      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
-      - name: Run Workspace Tests in network simplex check mode
-        run: cargo test --workspace --features graphviz-pure-layout/ns-check
-
-  mincross-check:
-    name: Mincross check mode
+  # These five test-only features compare the optimized layout operations with
+  # their reference implementations. Keep the original feature sets buildable
+  # independently, then run the corpus once with every comparison enabled.
+  # The verify job above still exercises the default production selectors.
+  layout-checks:
+    name: Layout check modes
     timeout-minutes: 20
     needs: lookup
     if: needs.lookup.outputs.hit != 'true'
@@ -119,24 +103,17 @@ jobs:
         shell: bash
         run: rustup toolchain install stable --profile minimal && rustup default stable
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
-      - name: Run Workspace Tests in mincross, circo and position check modes
-        run: cargo test --workspace --features graphviz-pure-layout/mincross-check,graphviz-pure-layout/circo-check,graphviz-pure-layout/position-check
-
-  routing-check:
-    name: Routing check mode
-    needs: lookup
-    if: needs.lookup.outputs.hit != 'true'
-    runs-on: *heavy-linux-runner
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - name: Install the stable Rust toolchain (rustup is on every runner)
-        shell: bash
-        run: rustup toolchain install stable --profile minimal && rustup default stable
-      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
-      - name: Run Workspace Tests in routing check mode
-        run: cargo test --workspace --features graphviz-pure-layout/routing-check
+      - name: Check each layout feature set independently
+        run: |
+          cargo check --workspace --tests --features graphviz-pure-layout/ns-check
+          cargo check --workspace --tests --features graphviz-pure-layout/mincross-check,graphviz-pure-layout/circo-check,graphviz-pure-layout/position-check
+          cargo check --workspace --tests --features graphviz-pure-layout/routing-check
+      - name: Run workspace tests with all layout checks
+        run: >-
+          cargo test --workspace
+          --features graphviz-pure-layout/ns-check
+          --features graphviz-pure-layout/mincross-check,graphviz-pure-layout/circo-check,graphviz-pure-layout/position-check
+          --features graphviz-pure-layout/routing-check
 
   cpu-fidelity:
     name: x86-64-v3 fidelity and v1 byte equality (musl)
@@ -589,11 +566,11 @@ jobs:
         run: ~/.elan/bin/lake build
 
   # Records that these inputs passed, so a later run with the same inputs skips verify,
-  # ns-check, mincross-check, routing-check, msrv, wasm-e2e, wasm-runtimes, cpu-fidelity,
+  # layout-checks, msrv, wasm-e2e, wasm-runtimes, cpu-fidelity,
   # native-pgo and parallel-neato.
   record:
     name: Record the result for these inputs
-    needs: [verify, ns-check, mincross-check, routing-check, msrv, wasm-e2e, wasm-runtimes, cpu-fidelity, native-pgo, parallel-neato]
+    needs: [verify, layout-checks, msrv, wasm-e2e, wasm-runtimes, cpu-fidelity, native-pgo, parallel-neato]
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1

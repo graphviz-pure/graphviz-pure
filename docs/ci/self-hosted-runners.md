@@ -71,13 +71,15 @@ request, a schedule and every other event run on `ubuntu-24.04`. To move a job, 
 
 | Workflow | Heavy: local when switched on (hosted median, minutes) | Always GitHub-hosted |
 | --- | --- | --- |
-| `ci.yml` | x86-64-v3 fidelity (18.7), WASM end-to-end (7.4), Format, Clippy, Test & WASM (7.2), mincross check (7.1), network simplex check (6.9), routing check (6.8), parallel neato bytes (3.6, named heavy by the owner) | lookup, MSRV, WASM package, supply chain, PR risk, Lean proofs, record; native PGO (Windows, macOS, Linux arm64) |
+| `ci.yml` | x86-64-v3 fidelity (18.7), WASM end-to-end (7.4), Format, Clippy, Test & WASM (7.2), layout check modes, parallel neato bytes (3.6, named heavy by the owner) | lookup, MSRV, WASM package, supply chain, PR risk, Lean proofs, record; native PGO (Windows, macOS, Linux arm64) |
 | `cross-platform.yml` | WebAssembly render (5.5) | lookup, Linux x86-64 render (2.3), the other platforms, compare, site (1.2), record, the failure report |
 | `semver.yml` | Stable Rust API (5.7) | |
 | `perf.yml` | | all: its baseline came from GitHub's machines |
 | `release.yml`, `fuzz.yml`, `scorecard.yml` | | all: publish credentials, OIDC, the release's fuzz run |
 
-The medians are over 13 or more recent hosted runs. In the merge queue, Stable Rust API only
+The medians are over 13 or more recent hosted runs. The layout job replaces three separate
+jobs (mincross 7.1, network simplex 6.9, routing 6.8). It type-checks each feature set separately
+and runs the workspace tests once with all five checks enabled. In the merge queue, Stable Rust API only
 writes a line to the summary, and still takes a local runner for under a minute.
 
 The perf ratchet stays hosted. Callgrind counts the instructions the program runs, and those

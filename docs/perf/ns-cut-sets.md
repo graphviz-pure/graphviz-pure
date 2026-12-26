@@ -463,7 +463,7 @@ C's. The output is the same on any path.
   budgets that send every tie to `first_tied`, none of them, or some part way through a query, and
   assert that both ways of settling a tie were taken.
 - **NS attributes.** `ns_attributes_reach_the_pivots` runs `searchsize`, `nslimit`, `nslimit1` and
-  `group` end to end, in the normal tests and in CI's `ns-check` job, and asserts that the last
+  `group` end to end, in the normal tests and in CI's layout check modes job, and asserts that the last
   three change the output, so a run cut short or a merged group reaches the pivots. The corpus has
   no file with these attributes.
 - **The cross-check has teeth.** `the_cross_check_sees_a_computed_cut_that_misses_nodes` breaks
