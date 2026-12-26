@@ -23,6 +23,7 @@ import json
 import os
 import pathlib
 import platform
+import select
 import statistics
 import subprocess
 import sys
@@ -32,6 +33,24 @@ ROOT = pathlib.Path(__file__).resolve().parents[2]
 TIME = "/usr/bin/time" if os.path.exists("/usr/bin/time") else None
 CORPORA = ["wild", "fixtures", "neato", "fdp", "sfdp", "circo", "twopi", "osage", "patchwork",
            "render"]
+
+
+def wait_for_exit(pid, deadline):
+    """Block on Linux until the child exits or the deadline arrives, without reaping it."""
+    if not hasattr(os, "pidfd_open"):
+        return
+    try:
+        fd = os.pidfd_open(pid)
+        try:
+            poller = select.poll()
+            poller.register(fd, select.POLLIN)
+            poller.poll(max(0, deadline - time.perf_counter()) * 1000)
+        finally:
+            os.close(fd)
+    except (OSError, OverflowError):
+        # The kernel or sandbox may disallow pidfds, or the timeout may exceed poll's range.
+        # In all cases run_once still checks the child's status and deadline with wait4.
+        pass
 
 
 def run_once(argv, env=None, timeout=600):
@@ -50,6 +69,7 @@ def run_once(argv, env=None, timeout=600):
     proc = subprocess.Popen(argv, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, env=env,
                             start_new_session=True)
     deadline = start + timeout
+    wait_for_exit(proc.pid, deadline)
     while True:
         pid, status, usage = os.wait4(proc.pid, os.WNOHANG)
         if pid:
