@@ -6,6 +6,13 @@ directory with only the core, dot and neato plugins; see `scripts/gen-golden.sh`
 `gv-diff` harness compares the port against these files, and `cargo test --workspace` runs it
 as ratchets that fail on any regression.
 
+For concurrent builds, set `RUST_TEST_THREADS` to a positive integer to limit each
+`gv-diff` worker pool as well as the Rust test harness. For example,
+`RUST_TEST_THREADS=3 cargo test --workspace` allows at most three workers per
+`gv-diff` process. Each pool also stops at the available CPU count and the
+number of inputs. The test harness flag `--test-threads` alone does not reach
+subprocesses.
+
 | path | what | written by |
 | :--- | :--- | :--- |
 | `*.dot` | C's `-Tdot` layouts of `tests/wild` and `tests/fixtures`, computed with the port's math | `scripts/gen-golden.sh` |
