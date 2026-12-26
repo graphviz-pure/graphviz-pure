@@ -163,7 +163,7 @@ pub(crate) fn parallel<T: Send>(
 ) -> BTreeMap<String, T> {
     let out = Mutex::new(BTreeMap::new());
     let next = Mutex::new(0usize);
-    let threads = std::thread::available_parallelism().map_or(4, |n| n.get());
+    let threads = graphviz_pure_diff::corpus_workers(items.len());
     std::thread::scope(|s| {
         for _ in 0..threads {
             s.spawn(|| {

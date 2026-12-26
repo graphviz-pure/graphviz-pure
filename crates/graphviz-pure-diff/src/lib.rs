@@ -16,6 +16,25 @@ use graphviz_pure_core::{Graph, GraphKind};
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
 
+/// Respect the test runner's worker budget when it passes one to its gv-diff subprocesses.
+/// A filtered comparison needs at most one worker per input.
+pub fn corpus_workers(inputs: usize) -> usize {
+    let available = std::thread::available_parallelism().map_or(4, |n| n.get());
+    worker_count(
+        inputs,
+        available,
+        std::env::var("RUST_TEST_THREADS").ok().as_deref(),
+    )
+}
+
+fn worker_count(inputs: usize, available: usize, limit: Option<&str>) -> usize {
+    let requested = limit
+        .and_then(|value| value.parse::<usize>().ok())
+        .filter(|&count| count > 0)
+        .unwrap_or(available);
+    inputs.min(available).min(requested)
+}
+
 /// Node centre tolerance in points.
 pub const TOL_POS: f64 = 1.0;
 /// Node width/height tolerance in points.
@@ -460,5 +479,16 @@ pub fn compare_file(source: &str, golden_text: &str) -> FileReport {
             error: Some(e),
             ..FileReport::default()
         },
+    }
+}
+
+#[test]
+fn worker_count_respects_both_the_budget_and_the_input_count() {
+    assert_eq!(worker_count(0, 22, None), 0);
+    assert_eq!(worker_count(1, 22, Some("4")), 1);
+    assert_eq!(worker_count(100, 22, Some("4")), 4);
+    assert_eq!(worker_count(100, 2, Some("4")), 2);
+    for unset_or_invalid in [None, Some("0"), Some("-1"), Some("bad")] {
+        assert_eq!(worker_count(100, 22, unset_or_invalid), 22);
     }
 }

@@ -123,19 +123,6 @@ pub fn coord(g: &super::types::LGraph<'_>, n: usize) -> graphviz_pure_core::Poin
     graphviz_pure_core::Point::new(72.0 * p[0], 72.0 * p[1])
 }
 
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn strtol_prefixes_and_mapbool() {
-        assert_eq!(parse_leading_int("12,3"), Some(12));
-        assert!(mapbool(Some("TRUE")));
-        assert!(mapbool(Some("2")));
-        assert!(!mapbool(Some("x")));
-    }
-}
-
 /// `mkClustMap`'s dictionary: cluster name → the first cluster with that name.
 ///
 /// `agnameof` of an anonymous cluster (`%<id>`) is one static buffer, and `fillMap` stores
@@ -198,4 +185,17 @@ pub fn mk_clust_map<'a, T>(
         }
     }
     map
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn strtol_prefixes_and_mapbool() {
+        assert_eq!(parse_leading_int("12,3"), Some(12));
+        assert!(mapbool(Some("TRUE")));
+        assert!(mapbool(Some("2")));
+        assert!(!mapbool(Some("x")));
+    }
 }

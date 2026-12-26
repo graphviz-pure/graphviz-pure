@@ -215,7 +215,7 @@ pub fn run_corpus(root: &Path, formats: &[&str], filter: Option<&str>) -> Render
     std::panic::set_hook(Box::new(|_| {}));
     let out: Mutex<RenderBaseline> = Mutex::new(RenderBaseline::default());
     let next = Mutex::new(0usize);
-    let threads = std::thread::available_parallelism().map_or(4, |n| n.get());
+    let threads = crate::corpus_workers(jobs.len());
     std::thread::scope(|s| {
         for _ in 0..threads {
             s.spawn(|| {

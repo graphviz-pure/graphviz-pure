@@ -81,10 +81,10 @@ sources and versions are:
 | [roxmltree](https://crates.io/crates/roxmltree) | 0.20.0 | MIT OR Apache-2.0 |
 | [roxmltree](https://crates.io/crates/roxmltree) | 0.21.2 | MIT OR Apache-2.0 |
 | [ryu](https://crates.io/crates/ryu) | 1.0.23 | Apache-2.0 OR BSL-1.0 |
-| [serde](https://crates.io/crates/serde) | 1.0.229 | MIT OR Apache-2.0 |
-| [serde_core](https://crates.io/crates/serde_core) | 1.0.229 | MIT OR Apache-2.0 |
-| [serde_derive](https://crates.io/crates/serde_derive) | 1.0.229 | MIT OR Apache-2.0 |
-| [serde_json](https://crates.io/crates/serde_json) | 1.0.154 | MIT OR Apache-2.0 |
+| [serde](https://crates.io/crates/serde) | 1.0.230 | MIT OR Apache-2.0 |
+| [serde_core](https://crates.io/crates/serde_core) | 1.0.230 | MIT OR Apache-2.0 |
+| [serde_derive](https://crates.io/crates/serde_derive) | 1.0.230 | MIT OR Apache-2.0 |
+| [serde_json](https://crates.io/crates/serde_json) | 1.0.157 | MIT OR Apache-2.0 |
 | [simd-adler32](https://crates.io/crates/simd-adler32) | 0.3.10 | MIT |
 | [simplecss](https://crates.io/crates/simplecss) | 0.2.2 | Apache-2.0 OR MIT |
 | [siphasher](https://crates.io/crates/siphasher) | 1.0.4 | MIT OR Apache-2.0 |
@@ -1290,10 +1290,10 @@ Used by:
 - once_cell 1.21.4 (Aleksey Kladov <aleksey.kladov@gmail.com>)
 - proc-macro2 1.0.107 (David Tolnay <dtolnay@gmail.com>, Alex Crichton <alex@alexcrichton.com>)
 - quote 1.0.47 (David Tolnay <dtolnay@gmail.com>)
-- serde 1.0.229 (Erick Tryzelaar <erick.tryzelaar@gmail.com>, David Tolnay <dtolnay@gmail.com>)
-- serde_core 1.0.229 (Erick Tryzelaar <erick.tryzelaar@gmail.com>, David Tolnay <dtolnay@gmail.com>)
-- serde_derive 1.0.229 (Erick Tryzelaar <erick.tryzelaar@gmail.com>, David Tolnay <dtolnay@gmail.com>)
-- serde_json 1.0.154
+- serde 1.0.230 (Erick Tryzelaar <erick.tryzelaar@gmail.com>, David Tolnay <dtolnay@gmail.com>)
+- serde_core 1.0.230 (Erick Tryzelaar <erick.tryzelaar@gmail.com>, David Tolnay <dtolnay@gmail.com>)
+- serde_derive 1.0.230 (Erick Tryzelaar <erick.tryzelaar@gmail.com>, David Tolnay <dtolnay@gmail.com>)
+- serde_json 1.0.157
 - syn 3.0.9 (David Tolnay <dtolnay@gmail.com>)
 - unicode-ident 1.0.27 (David Tolnay <dtolnay@gmail.com>)
 - zmij 1.0.23 (David Tolnay <dtolnay@gmail.com>)
