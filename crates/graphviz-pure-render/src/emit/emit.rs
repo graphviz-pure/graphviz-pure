@@ -989,14 +989,14 @@ impl<'a, E: Engine> Emitter<'a, E> {
             for n in 0..m.nodes.len() {
                 self.emit_node(n, &mut drawn);
             }
-            for n in 0..m.nodes.len() {
-                for &e in &m.out_edges[n] {
+            for edges in &m.out_edges {
+                for &e in edges {
                     self.emit_edge(e);
                 }
             }
         } else if flags & EMIT_EDGE_SORTED != 0 {
-            for n in 0..m.nodes.len() {
-                for &e in &m.out_edges[n] {
+            for edges in &m.out_edges {
+                for &e in edges {
                     self.emit_edge(e);
                 }
             }
