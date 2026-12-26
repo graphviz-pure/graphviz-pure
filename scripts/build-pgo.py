@@ -17,6 +17,9 @@ import time
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 TRAINING = ROOT / "scripts/bench/sets/pgo.tsv"
+sys.path.insert(0, str(ROOT / "scripts/bench"))
+sys.dont_write_bytecode = True
+from synth import write_inputs  # noqa: E402
 
 
 def check_profile(path, profdata):
@@ -38,18 +41,26 @@ def check_profile(path, profdata):
     return counts
 
 
-def train(binary, profiles, synth):
+def training_cases(synth):
     cases = []
     for line in TRAINING.read_text().splitlines():
         line = line.split("#", 1)[0].strip()
         if line:
             source, fmt = line.split()
-            path = synth / source[6:] if source.startswith("synth/") else pathlib.Path(source)
-            if not path.is_file():
-                raise FileNotFoundError(path)
-            cases.append((path, fmt))
+            cases.append((source, fmt))
     if not cases:
         raise ValueError("the PGO training list is empty")
+    write_inputs(synth, (source for source, _ in cases))
+    paths = []
+    for source, fmt in cases:
+        path = synth / source[6:] if source.startswith("synth/") else pathlib.Path(source)
+        if not path.is_file():
+            raise FileNotFoundError(path)
+        paths.append((path, fmt))
+    return paths
+
+
+def train(binary, profiles, cases):
     for index, (path, fmt) in enumerate(cases):
         # A fixed filename per invocation avoids PID-dependent merge order and runtime pooling.
         env = dict(os.environ, LLVM_PROFILE_FILE=str(profiles / f"{index:04d}.profraw"))
@@ -76,8 +87,7 @@ def main():
     raw = profiles / "raw"
     raw.mkdir()
     synth = profiles / "synth"
-    subprocess.run([sys.executable, "-I", "scripts/bench/synth.py", "--out", str(synth)],
-                   check=True, stdout=subprocess.DEVNULL)
+    cases = training_cases(synth)
     rustc = subprocess.check_output(["rustc", "-vV"], text=True)
     host = next(line.split(": ", 1)[1] for line in rustc.splitlines() if line.startswith("host: "))
     sysroot = pathlib.Path(subprocess.check_output(["rustc", "--print", "sysroot"], text=True).strip())
@@ -115,7 +125,7 @@ def main():
     generate_seconds = time.monotonic() - start
     binary = target_dir / args.target / "release" / f"graphviz-pure{suffix}"
     train_start = time.monotonic()
-    count = train(binary, raw, synth)
+    count = train(binary, raw, cases)
     training_seconds = time.monotonic() - train_start
     print(f"PGO: {count} training commands in {training_seconds:.1f}s", flush=True)
     merged = profiles / "merged.profdata"

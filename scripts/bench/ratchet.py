@@ -31,6 +31,7 @@ ROOT = pathlib.Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "scripts" / "bench"))
 sys.dont_write_bytecode = True
 from bench import read_set, run_once  # noqa: E402
+from synth import write_inputs  # noqa: E402
 
 TARGET = "x86_64-unknown-linux-musl"
 TARGET_DIR = "target/ratchet"
@@ -102,8 +103,7 @@ def input_path(inp):
 
 
 def prepare_inputs(cases, port):
-    subprocess.run([sys.executable, "-I", "scripts/bench/synth.py", "--out", SYNTH_DIR], cwd=ROOT,
-                   check=True, stdout=subprocess.DEVNULL)
+    write_inputs(ROOT / SYNTH_DIR, (inp for inp, _, _ in cases))
     for inp, _, _ in cases:
         if inp.startswith("laid/"):
             src = inp[len("laid/"):]
